@@ -12,7 +12,8 @@ export default async function handler(req:any,res:any){
  const periodId=typeof req.query?.period_id==="string"?req.query.period_id:"";
  if(!/^[0-9a-f-]{36}$/i.test(periodId))return res.status(400).json({error:"Choose an accounting period."});
  try{
-  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before viewing reports.":"Organisation membership required."});
   const periods=await sql`SELECT id,name,starts_on::text,ends_on::text FROM public.accounting_periods WHERE id=${periodId} AND organisation_id=${m[0].organisation_id}`;
   if(!periods.length)return res.status(404).json({error:"Accounting period not found in this workspace."});
