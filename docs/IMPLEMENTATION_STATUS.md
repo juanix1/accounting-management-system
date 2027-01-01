@@ -26,3 +26,7 @@ The new endpoint is committed on the development branch. It has not yet been dep
 The dashboard now includes a journal form populated from open periods and active accounts. It creates a balanced two-line draft, not a posted journal.
 
 The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
+
+## Journal posting control
+
+`POST /api/post-journal` allows owners, accountants and approvers to post a draft only when its accounting period is open and it has at least two balanced lines with a positive debit total. The journal and period rows are locked during the posting check; posting identity and timestamp are recorded. Posting has not been deployed or browser-tested. Multi-organisation accounts fail closed pending explicit organisation selection.
