@@ -50,3 +50,7 @@ The form and API are committed to the development branch. The current deployment
 - The workspace provides a period selector and a trial-balance table with debit, credit and difference totals.
 - The report SQL passed a non-executing PostgreSQL EXPLAIN check. This validates query planning only; it does not replace financial reconciliation or accountant review.
 - Bank statement import/matching, receivables/payables, period close controls, audit review and full financial-report suite remain outstanding. The latest revision still needs a fresh frontend build and authenticated browser verification.
+
+
+## Latest development build verification (1 January 2027)
+- The trial-balance update passed `npm install --no-audit --no-fund` and `npm run build` in a Node 22 sandbox. This confirms frontend production bundling; financial reconciliation and authenticated report testing remain outstanding.
