@@ -34,7 +34,11 @@ export default async function handler(request: any, response: any) {
       sql`SELECT COUNT(*) FILTER (WHERE status = 'draft')::int AS drafts, COUNT(*) FILTER (WHERE status = 'posted')::int AS posted FROM public.journal_entries WHERE organisation_id = ${scopeId}`,
       sql`SELECT entry_number, description, entry_date, status FROM public.journal_entries WHERE organisation_id = ${scopeId} ORDER BY entry_date DESC, entry_number DESC LIMIT 6`
     ]);
-    return response.status(200).json({ metrics: [["Active accounts", String(accounts[0].active), accounts[0].total+" in chart of accounts"], ["Draft journals", String(journals[0].drafts), "Awaiting review or posting"], ["Posted journals", String(journals[0].posted), "Recorded in the ledger"]], records: recent.map((r:any)=>[r.entry_number, r.description, new Date(r.entry_date).toLocaleDateString("en-KE"), r.status]) });
+        const options = await Promise.all([
+      sql`SELECT id, name, starts_on, ends_on FROM public.accounting_periods WHERE organisation_id = ${scopeId} AND status = 'open' ORDER BY starts_on DESC LIMIT 50`,
+      sql`SELECT id, code, name, account_type FROM public.accounts WHERE organisation_id = ${scopeId} AND is_active = true ORDER BY code LIMIT 300`
+    ]);
+    return response.status(200).json({ metrics: [["Active accounts", String(accounts[0].active), accounts[0].total+" in chart of accounts"], ["Draft journals", String(journals[0].drafts), "Awaiting review or posting"], ["Posted journals", String(journals[0].posted), "Recorded in the ledger"]], records: recent.map((r:any)=>[r.entry_number, r.description, new Date(r.entry_date).toLocaleDateString("en-KE"), r.status]) , periods: options[0], accounts: options[1]});
   } catch {
     return response.status(503).json({ error: "Workspace overview could not be loaded." });
   }
