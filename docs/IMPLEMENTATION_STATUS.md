@@ -43,3 +43,10 @@ The form and API are committed to the development branch. The current deployment
 - The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
 - This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
 - The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
+
+
+## Trial balance report
+- `GET /api/trial-balance?period_id=...` returns active accounts and debit/credit totals from posted journal entries in the selected organisation and accounting period. Draft and reversed entries are excluded.
+- The workspace provides a period selector and a trial-balance table with debit, credit and difference totals.
+- The report SQL passed a non-executing PostgreSQL EXPLAIN check. This validates query planning only; it does not replace financial reconciliation or accountant review.
+- Bank statement import/matching, receivables/payables, period close controls, audit review and full financial-report suite remain outstanding. The latest revision still needs a fresh frontend build and authenticated browser verification.
