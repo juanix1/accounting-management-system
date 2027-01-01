@@ -30,3 +30,10 @@ The form and API are committed to the development branch. The current deployment
 ## Journal posting control
 
 `POST /api/post-journal` allows owners, accountants and approvers to post a draft only when its accounting period is open and it has at least two balanced lines with a positive debit total. The journal and period rows are locked during the posting check; posting identity and timestamp are recorded. Posting has not been deployed or browser-tested. Multi-organisation accounts fail closed pending explicit organisation selection.
+
+
+## Journal posting interface
+- The accounting workspace now lists draft journals and provides posting controls for authorized finance users.
+- Posting calls the protected `POST /api/post-journal` endpoint, which locks the journal and accounting period and verifies that the period is open and the journal is balanced before posting.
+- Overview access fails closed for multiple organisation memberships pending an explicit selector.
+- Bank statement import, matching/reconciliation, trial balance and period closing remain to be implemented.
