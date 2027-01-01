@@ -12,7 +12,8 @@ export default async function handler(req:any,res:any){
  const id=typeof req.body?.journal_id==="string"?req.body.journal_id:"";
  if(!/^[0-9a-f-]{36}$/i.test(id))return res.status(400).json({error:"Choose a valid journal entry."});
  try{
-  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before posting.":"Organisation membership required."});
   if(!["owner","accountant","approver"].includes(m[0].role))return res.status(403).json({error:"Your role cannot post journal entries."});
   const rows=await sql`WITH target AS (SELECT j.id,j.period_id,j.status,p.status AS period_status FROM public.journal_entries j JOIN public.accounting_periods p ON p.id=j.period_id WHERE j.id=${id} AND j.organisation_id=${m[0].organisation_id} FOR UPDATE OF j,p), totals AS (SELECT COUNT(l.id) AS line_count,COALESCE(SUM(l.debit),0) AS debits,COALESCE(SUM(l.credit),0) AS credits FROM public.journal_lines l JOIN target t ON t.id=l.journal_entry_id), posted AS (UPDATE public.journal_entries j SET status='posted',posted_by=${userId},posted_at=now() FROM target t,totals x WHERE j.id=t.id AND t.status='draft' AND t.period_status='open' AND x.line_count>=2 AND x.debits>0 AND x.debits=x.credits RETURNING j.id,j.entry_number,j.status,j.posted_at) SELECT * FROM posted`;
