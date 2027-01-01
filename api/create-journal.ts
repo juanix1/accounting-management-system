@@ -20,7 +20,7 @@ export default async function handler(req:any,res:any){
   const scopeId=memberships[0].scope_id;
   
   const periodId=clean(body.period_id,36,36),entryDate=clean(body.entry_date,10,10),description=clean(body.description,3,240),debitAccount=clean(body.debit_account_id,36,36),creditAccount=clean(body.credit_account_id,36,36),amount=Number(body.amount);
-  if(!periodId||!entryDate||!/^\\d{4}-\\d{2}-\\d{2}$/.test(entryDate)||!description||!debitAccount||!creditAccount||debitAccount===creditAccount||!Number.isFinite(amount)||amount<=0)return res.status(400).json({error:"Enter an open period, date, description, two different accounts and a positive amount."});
+  if(!periodId||!entryDate||!/^\d{4}-\d{2}-\d{2}$/.test(entryDate)||!description||!debitAccount||!creditAccount||debitAccount===creditAccount||!Number.isFinite(amount)||amount<=0)return res.status(400).json({error:"Enter an open period, date, description, two different accounts and a positive amount."});
   const refs=await sql`SELECT (SELECT COUNT(*) FROM public.accounting_periods WHERE id=${periodId} AND organisation_id=${scopeId} AND status='open' AND ${entryDate}::date BETWEEN starts_on AND ends_on) AS period_ok,(SELECT COUNT(*) FROM public.accounts WHERE id IN (${debitAccount},${creditAccount}) AND organisation_id=${scopeId} AND is_active=true) AS accounts_ok`;
   if(Number(refs[0].period_ok)!==1||Number(refs[0].accounts_ok)!==2)return res.status(400).json({error:"The accounting period or accounts are not valid for this workspace and date."});
   const number="JE-"+Date.now().toString(36).toUpperCase()+"-"+crypto.randomUUID().slice(0,5).toUpperCase();
