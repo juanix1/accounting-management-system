@@ -54,3 +54,9 @@ The form and API are committed to the development branch. The current deployment
 
 ## Latest development build verification (1 January 2027)
 - The trial-balance update passed `npm install --no-audit --no-fund` and `npm run build` in a Node 22 sandbox. This confirms frontend production bundling; financial reconciliation and authenticated report testing remain outstanding.
+
+
+## Organisation access and build verification (1 January 2027)
+- Journal creation now rejects users with multiple organisation memberships rather than silently selecting the first organisation.
+- The Accounting API is included in a TypeScript `tsc --noEmit` check before the Vite production build.
+- The latest development branch passed the combined TypeScript API check and Vite production build in a Node 22 sandbox. Authenticated journal creation/posting and financial report reconciliation still require end-to-end testing.
