@@ -1,7 +1,13 @@
 # Accounting Management — Technical Architecture
 
 ## Architecture decision
-Standalone React + TypeScript application with Supabase Auth/PostgreSQL. Use PostgreSQL transactions and carefully controlled server-side posting functions. Separate database and deployment from every other product.
+Standalone React + TypeScript application with Neon-hosted PostgreSQL and server-side API routes/functions for controlled financial posting. Deploy independently on Vercel. Neon provides the PostgreSQL database; authentication and application APIs are separate components.
+
+## Platform boundaries
+- Database: one dedicated Neon project/database for Accounting Management; use pooled connections for serverless workloads.
+- Backend: server-side transactional posting operations with strict validation and least-privilege database roles.
+- Authentication: provider and session strategy remain an explicit implementation decision; finance permissions are checked server-side.
+- Hosting/source: dedicated Vercel project and this GitHub repository.
 
 ## Application modules
 Organisation and finance roles; chart of accounts; journals and posting; customers and suppliers; invoices and bills; receipts and payments; expenses; bank reconciliation; financial statements; audit and period close.
@@ -17,6 +23,7 @@ Organisations, memberships/roles, accounting_periods, accounts, journal_entries,
 - Closed periods reject ordinary posting; reopening requires elevated permission and audit.
 - Reports derive from posted ledger data, not independent mutable totals.
 - Validate Kenyan tax and statutory reporting requirements with a qualified accountant before claiming compliance.
+- Keep database credentials server-side and restrict database roles to the minimum required privileges.
 
 ## Integrations
 CSV bank-statement import first. M-Pesa/bank feeds and tax integrations only after specifications and provider access are confirmed.
