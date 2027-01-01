@@ -37,3 +37,9 @@ The form and API are committed to the development branch. The current deployment
 - Posting calls the protected `POST /api/post-journal` endpoint, which locks the journal and accounting period and verifies that the period is open and the journal is balanced before posting.
 - Overview access fails closed for multiple organisation memberships pending an explicit selector.
 - Bank statement import, matching/reconciliation, trial balance and period closing remain to be implemented.
+
+
+## Build verification (1 January 2027)
+- The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
+- This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
+- The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
