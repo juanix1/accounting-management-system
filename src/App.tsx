@@ -24,7 +24,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Could not verify your secure session. Please sign in again.");
-    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Workspace access is unavailable.");
     if(!cancelled){const available=Array.isArray(body.memberships)?body.memberships.filter((m:any)=>typeof m.scope_id==="string"&&typeof m.workspace_name==="string"):[];setWorkspaces(available);setSelectedWorkspaceId(current=>available.some((m:any)=>m.scope_id===current)?current:(available[0]?.scope_id??""));setWorkspaceAccess(available.length>0);setWorkspaceMessage("Workspace access verified.");}
@@ -44,7 +44,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Secure session unavailable.");
-    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Live workspace data is unavailable.");
     if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[],periods:Array.isArray(body.periods)?body.periods:[],accounts:Array.isArray(body.accounts)?body.accounts:[],draftJournals:Array.isArray(body.draftJournals)?body.draftJournals:[]});setOverviewStatus("ready");}
@@ -54,7 +54,7 @@ export default function App(){
   }
   loadOverview();
   return ()=>{cancelled=true;};
- },[workspaceAccess,session?.user?.id]);
+ },[workspaceAccess,selectedWorkspaceId,session?.user?.id]);
  async function createRecord(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   const form=e.currentTarget;
@@ -65,31 +65,31 @@ export default function App(){
    if(!token)throw new Error("Your secure session has expired. Sign in again.");
    const payload:any=Object.fromEntries(new FormData(form).entries());
    const endpoint=payload.kind==="journal"?"/api/create-journal":"/api/create-record";
-   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)});
+   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify(payload)});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"The record could not be saved.");
    form.reset();
    setCreateMessage("Saved successfully.");
    try{
     const freshToken=await authClient.token();
-    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token}});
+    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});
     if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],periods:Array.isArray(data.periods)?data.periods:[],accounts:Array.isArray(data.accounts)?data.accounts:[],draftJournals:Array.isArray(data.draftJournals)?data.draftJournals:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
  }
  async function postJournal(id:string){setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();const token=t.data?.token;if(!token)throw new Error("Your secure session has expired. Sign in again.");
-  const result=await fetch("/api/post-journal",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({journal_id:id})});const body=await result.json();if(!result.ok)throw new Error(body.error||"Journal could not be posted.");
-  setCreateMessage("Journal posted to the ledger.");const fresh=await authClient.token();const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+fresh.data?.token}});if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],periods:Array.isArray(data.periods)?data.periods:[],accounts:Array.isArray(data.accounts)?data.accounts:[],draftJournals:Array.isArray(data.draftJournals)?data.draftJournals:[]});}
+  const result=await fetch("/api/post-journal",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({journal_id:id})});const body=await result.json();if(!result.ok)throw new Error(body.error||"Journal could not be posted.");
+  setCreateMessage("Journal posted to the ledger.");const fresh=await authClient.token();const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],periods:Array.isArray(data.periods)?data.periods:[],accounts:Array.isArray(data.accounts)?data.accounts:[],draftJournals:Array.isArray(data.draftJournals)?data.draftJournals:[]});}
  }catch(error){setCreateMessage(error instanceof Error?error.message:"Journal could not be posted.");}finally{setCreateBusy(false);}}
- async function loadTrialBalance(e:FormEvent<HTMLFormElement>){e.preventDefault();const periodId=String(new FormData(e.currentTarget).get("period_id")||"");setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/trial-balance?period_id="+encodeURIComponent(periodId),{headers:{Authorization:"Bearer "+t.data.token}});const b=await r.json();if(!r.ok)throw new Error(b.error||"Trial balance could not be generated.");setTrialBalance(b);}catch(e){setCreateMessage(e instanceof Error?e.message:"Trial balance could not be generated.");}finally{setCreateBusy(false);}}
+ async function loadTrialBalance(e:FormEvent<HTMLFormElement>){e.preventDefault();const periodId=String(new FormData(e.currentTarget).get("period_id")||"");setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const r=await fetch("/api/trial-balance?period_id="+encodeURIComponent(periodId),{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});const b=await r.json();if(!r.ok)throw new Error(b.error||"Trial balance could not be generated.");setTrialBalance(b);}catch(e){setCreateMessage(e instanceof Error?e.message:"Trial balance could not be generated.");}finally{setCreateBusy(false);}}
  async function createWorkspace(e:FormEvent){
   e.preventDefault();setWorkspaceBusy(true);setWorkspaceMessage("");
   try{
    const tokenResult=await authClient.token();
    const token=tokenResult.data?.token;
    if(!token)throw new Error("Your session could not be verified. Please sign in again.");
-   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({name:workspaceName})});
+   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({name:workspaceName})});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"Workspace setup failed.");
    setWorkspaceAccess(true);setWorkspaceMessage("Workspace created successfully.");
