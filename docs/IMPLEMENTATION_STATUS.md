@@ -35,7 +35,7 @@ The form and API are committed to the development branch. The current deployment
 ## Journal posting interface
 - The accounting workspace now lists draft journals and provides posting controls for authorized finance users.
 - Posting calls the protected `POST /api/post-journal` endpoint, which locks the journal and accounting period and verifies that the period is open and the journal is balanced before posting.
-- Overview access fails closed for multiple organisation memberships pending an explicit selector.
+- Multi-workspace accounts now require an explicit active-workspace selection; the UI persists the selected ID and protected APIs enforce membership and tenant scope on each request.
 - Bank statement import, matching/reconciliation, trial balance and period closing remain to be implemented.
 
 
