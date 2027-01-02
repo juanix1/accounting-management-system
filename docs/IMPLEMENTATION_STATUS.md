@@ -60,3 +60,13 @@ The form and API are committed to the development branch. The current deployment
 - Journal creation now rejects users with multiple organisation memberships rather than silently selecting the first organisation.
 - The Accounting API is included in a TypeScript `tsc --noEmit` check before the Vite production build.
 - The latest development branch passed the combined TypeScript API check and Vite production build in a Node 22 sandbox. Authenticated journal creation/posting and financial report reconciliation still require end-to-end testing.
+
+
+## Final workspace and infrastructure verification — 2 January 2027
+
+- Multi-workspace accounts now require an explicit active-workspace choice when more than one membership exists. The choice is persisted in browser storage, changing it updates the active selection, and protected interface requests send the selected workspace ID.
+- Every protected API route is covered by the workspace-security test: bearer-token verification, selected-workspace header, membership validation, tenant-scoped lookup, and fail-closed handling unless exactly one membership matches.
+- The development security/build workflow passed after the explicit selector change: security tests, production build, and runtime smoke test.
+- The production Neon branch has its product migration applied and the public application tables verified. Production Neon Auth is provisioned, localhost origins are disabled, and the production Vercel origin is trusted.
+- Production-only database and Neon Auth environment variables are saved in the matching Vercel project. This does not mean a new production deployment has occurred.
+- Fresh Vercel deployments are currently blocked by the team's daily deployment API quota. The tested code remains on the `development` branch; production `main` has not been replaced.
